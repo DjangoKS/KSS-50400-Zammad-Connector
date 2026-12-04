@@ -1,0 +1,6 @@
+.alpackages/
+.altestrunner/
+.alcache/
+.vscode/.alcache/
+.DS_Store
+*.app
