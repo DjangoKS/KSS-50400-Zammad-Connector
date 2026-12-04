@@ -15,6 +15,8 @@ codeunit 50412 "KSS Zammad Customer Sync"
         OrgIdsByName: Dictionary of [Text, Integer];
         OrgIdsByCustomerNo: Dictionary of [Text, Integer];
         OrgsLoaded: Boolean;
+        UserIdsByEmail: Dictionary of [Text, Integer];
+        UsersLoaded: Boolean;
         OrgCount: Integer;
         UserCreatedCount: Integer;
         UserUpdatedCount: Integer;
@@ -214,25 +216,46 @@ codeunit 50412 "KSS Zammad Customer Sync"
         Body.Add('roles', Roles);
         Body.Add('note', StrSubstNo('BC-Kontakt %1', Contact."No."));
 
-        if ZammadApi.PostJson('/api/v1/users', Body, Result, StatusCode) then
-            UserCreatedCount += 1
-        else
+        if ZammadApi.PostJson('/api/v1/users', Body, Result, StatusCode) then begin
+            UserCreatedCount += 1;
+            if not UserIdsByEmail.ContainsKey(LowerCase(Contact."E-Mail")) then
+                UserIdsByEmail.Add(LowerCase(Contact."E-Mail"), ZammadApi.GetInteger(Result, 'id'));
+        end else
             LogError(CustomerNo + ' / ' + Contact."E-Mail", StatusCode, Result);
     end;
 
     local procedure FindUserByEmail(Email: Text): Integer
+    begin
+        // Keine Volltextsuche verwenden: ohne Elasticsearch liefert /users/search keine Treffer.
+        // Stattdessen alle Benutzer einmal je Lauf laden und lokal nach E-Mail suchen.
+        LoadUsers();
+        if UserIdsByEmail.ContainsKey(LowerCase(Email)) then
+            exit(UserIdsByEmail.Get(LowerCase(Email)));
+        exit(0);
+    end;
+
+    local procedure LoadUsers()
     var
         Users: JsonToken;
         User: JsonToken;
-        TypeHelper: Codeunit "Type Helper";
+        PageNo: Integer;
+        Email: Text;
     begin
-        ZammadApi.GetJson(StrSubstNo('/api/v1/users/search?query=%1&limit=10', TypeHelper.UrlEncode(Email)), Users);
-        if not Users.IsArray() then
-            exit(0);
-        foreach User in Users.AsArray() do
-            if LowerCase(ZammadApi.GetText(User, 'email')) = LowerCase(Email) then
-                exit(ZammadApi.GetInteger(User, 'id'));
-        exit(0);
+        if UsersLoaded then
+            exit;
+        PageNo := 1;
+        repeat
+            ZammadApi.GetJson(StrSubstNo('/api/v1/users?page=%1&per_page=100', PageNo), Users);
+            if not Users.IsArray() then
+                break;
+            foreach User in Users.AsArray() do begin
+                Email := LowerCase(ZammadApi.GetText(User, 'email'));
+                if (Email <> '') and not UserIdsByEmail.ContainsKey(Email) then
+                    UserIdsByEmail.Add(Email, ZammadApi.GetInteger(User, 'id'));
+            end;
+            PageNo += 1;
+        until Users.AsArray().Count() < 100;
+        UsersLoaded := true;
     end;
 
     local procedure LogError(Context: Text; StatusCode: Integer; Result: JsonToken)
