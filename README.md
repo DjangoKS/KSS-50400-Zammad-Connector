@@ -44,8 +44,11 @@ Bereits importierte Einträge werden aktualisiert, solange sie nicht übertragen
 ## Einrichtung
 
 ### Zammad
-1. **Benutzer für die Schnittstelle** anlegen, z. B. `bc-connector@kss-kronast.de`. Rolle: Agent mit Lesezugriff auf alle Gruppen, zusätzlich die Berechtigungen `admin.organization` und `admin.user` für den Kunden-Sync.
-2. Als dieser Benutzer unter **Profil → Token-Zugriff** ein Token erstellen (Berechtigungen: `ticket.agent`, `admin.organization`, `admin.user`).
+1. **Benutzer für die Schnittstelle** anlegen, z. B. `bc-connector@kss-kronast.de`, mit einer eigenen Rolle „BC Connector“:
+   - `ticket.agent` mit Lesezugriff auf alle Gruppen, um Tickets zu lesen
+   - `admin.time_accounting`, **notwendig**: ohne dieses Recht liefern `/tickets/{id}/time_accountings` und `/time_accounting/types` HTTP 403
+   - `admin.organization` und `admin.user` für den Kunden-Sync
+2. Als Admin beim Benutzer **„Ansicht wechseln“**, dann unter **Profil → Token-Zugriff** ein Token mit genau diesen vier Berechtigungen erstellen.
 3. **Objektfelder** anlegen (Admin → Objekte), danach „Änderungen übernehmen“:
    - Organisation: `bc_customer_no` (Text), `bc_job_no` (Text)
    - Ticket (optional): `bc_job_task_no` (Text) zum Übersteuern der Projektaufgabe
@@ -67,6 +70,11 @@ Bereits importierte Einträge werden aktualisiert, solange sie nicht übertragen
 2. In BC **Zammad-Zeiteinträge → Zeiten importieren** ausführen, oder die Aufgabenwarteschlange erledigt das.
 3. Rot markierte Zeilen ergänzen. Rot heißt: Projekt, Aufgabe oder Ressource fehlt.
 4. Einträge markieren → **In Arbeitszeitnachweis übertragen** → Arbeitszeitnachweise wie gewohnt freigeben, buchen und abrechnen.
+
+## Testergebnisse (Zammad 7.2.3, 06.12.2026)
+- Ticketliste, Organisationen samt BC-Feldern, Zeiteinträge, Artikel, Agent und Tätigkeitsarten werden mit den Rechten des Schnittstellen-Benutzers so geliefert, wie der Connector sie erwartet. Beispiel: `time_unit` ist `"25.0"`, das Datum kommt als ISO-Zeitstempel, der Artikel als HTML.
+- `/api/v1/users/search` liefert ohne Elasticsearch keine Treffer. Der Kunden-Sync nutzt deshalb die Benutzerliste.
+- Zammad zeigt den Zeit-Dialog nur für Tickets, die die Bedingung unter Admin → Zeiterfassung erfüllen. Sie steht jetzt auf „Status ist nicht zusammengeführt“.
 
 ## Bekannte Punkte / im Test prüfen
 - Der Ticket-Abruf nutzt `GET /api/v1/tickets?sort_by=updated_at&order_by=desc`. Wenn Zammad die Sortierung nicht anwendet, liest der Import alle Seiten. Das ist langsamer, liefert aber dasselbe Ergebnis.
