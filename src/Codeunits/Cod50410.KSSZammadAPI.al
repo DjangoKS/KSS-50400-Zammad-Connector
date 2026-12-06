@@ -6,7 +6,7 @@ codeunit 50410 "KSS Zammad API"
         Setup: Record "KSS Zammad Setup";
         SetupRead: Boolean;
         RequestFailedErr: Label 'Zammad-Aufruf %1 %2 fehlgeschlagen: HTTP %3 %4\%5', Comment = '%1 = Methode, %2 = Pfad, %3 = Statuscode, %4 = Grund, %5 = Antwort';
-        ConnectFailedErr: Label 'Zammad ist unter %1 nicht erreichbar. Bitte URL und Netzwerk prüfen.', Comment = '%1 = URL';
+        ConnectFailedErr: Label 'Zammad ist unter %1 nicht erreichbar.\\Ursache: %2\\Mögliche Gründe: Zammad ist aus dem Internet nicht erreichbar (BC Online ruft aus dem Microsoft-Rechenzentrum auf), oder in einer Sandbox ist „HttpClient-Anforderungen zulassen“ für die Erweiterung nicht aktiviert.', Comment = '%1 = URL, %2 = technische Fehlermeldung';
         NotEnabledErr: Label 'Die Zammad-Anbindung ist nicht aktiviert (Zammad-Einrichtung).';
 
     local procedure ReadSetup()
@@ -81,7 +81,7 @@ codeunit 50410 "KSS Zammad API"
 
         Client.Timeout := 60000;
         if not Client.Send(Request, Response) then
-            Error(ConnectFailedErr, Setup."Base URL");
+            Error(ConnectFailedErr, Setup."Base URL", GetLastErrorText());
 
         Response.Content.ReadAs(ResponseText);
         if ErrorOnFailure and not Response.IsSuccessStatusCode() then
