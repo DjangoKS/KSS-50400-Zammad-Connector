@@ -229,8 +229,30 @@ codeunit 50411 "KSS Zammad Import"
         if IsNew or (TimeEntry."Work Type Code" = '') then
             TimeEntry."Work Type Code" := FindWorkType(TimeEntry."Activity Type");
 
-        if IsNew or (TimeEntry."Resource No." = '') then
+        if (IsNew or (TimeEntry."Resource No." = '')) and not TimeEntry."Resource Manually Set" then
             TimeEntry."Resource No." := FindResource(TimeEntry."Agent E-Mail", TimeEntry."Agent Name");
+    end;
+
+    /// <summary>
+    /// Ordnet offenen (nicht übertragenen, nicht manuell geänderten) Einträgen die Ressource neu zu,
+    /// z. B. nachdem eine Agent-Zuordnung angelegt oder geändert wurde.
+    /// </summary>
+    procedure ReapplyAgentMapping() Updated: Integer
+    var
+        TimeEntry: Record "KSS Zammad Time Entry";
+        NewResourceNo: Code[20];
+    begin
+        TimeEntry.SetRange(Transferred, false);
+        TimeEntry.SetRange("Resource Manually Set", false);
+        if TimeEntry.FindSet(true) then
+            repeat
+                NewResourceNo := FindResource(TimeEntry."Agent E-Mail", TimeEntry."Agent Name");
+                if (NewResourceNo <> '') and (NewResourceNo <> TimeEntry."Resource No.") then begin
+                    TimeEntry."Resource No." := NewResourceNo;
+                    TimeEntry.Modify();
+                    Updated += 1;
+                end;
+            until TimeEntry.Next() = 0;
     end;
 
     local procedure FindJobTask(JobNo: Code[20]; PreferredJobTaskNo: Code[20]): Code[20]
@@ -265,7 +287,14 @@ codeunit 50411 "KSS Zammad Import"
     local procedure FindResource(AgentEmail: Text; AgentName: Text): Code[20]
     var
         Resource: Record Resource;
+        AgentMapping: Record "KSS Zammad Agent Mapping";
     begin
+        // 1. Agent-Zuordnung (z. B. KI- oder Service-Konto -> Ressource des verantwortlichen Mitarbeiters)
+        if AgentEmail <> '' then
+            if AgentMapping.Get(CopyStr(LowerCase(AgentEmail.Trim()), 1, MaxStrLen(AgentMapping."Agent E-Mail"))) then
+                if AgentMapping."Resource No." <> '' then
+                    exit(AgentMapping."Resource No.");
+        // 2. E-Mail an der Ressource, 3. Name
         if AgentEmail <> '' then begin
             Resource.SetFilter("KSS Zammad Agent E-Mail", '@' + DelChr(AgentEmail, '=', '&|()*<>='''));
             if Resource.FindFirst() then

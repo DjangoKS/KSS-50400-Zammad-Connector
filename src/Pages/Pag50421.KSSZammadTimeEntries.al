@@ -87,6 +87,15 @@ page 50421 "KSS Zammad Time Entries"
                     Editable = not Rec.Transferred;
                     StyleExpr = MissingStyle;
                 }
+                field("Resource Name"; Rec."Resource Name")
+                {
+                    ApplicationArea = All;
+                }
+                field("Resource Manually Set"; Rec."Resource Manually Set")
+                {
+                    ApplicationArea = All;
+                    Visible = false;
+                }
                 field(Transferred; Rec.Transferred)
                 {
                     ApplicationArea = All;
@@ -151,6 +160,40 @@ page 50421 "KSS Zammad Time Entries"
                     CurrPage.Update(false);
                 end;
             }
+            action(AssignResource)
+            {
+                ApplicationArea = All;
+                Caption = 'Agent/Ressource ändern';
+                ToolTip = 'Weist den markierten, noch nicht übertragenen Einträgen eine andere Ressource zu, z. B. wenn ein KI- oder Service-Konto die Zeit im Auftrag eines Mitarbeiters erfasst hat.';
+                Image = Resource;
+
+                trigger OnAction()
+                var
+                    TimeEntry: Record "KSS Zammad Time Entry";
+                    Resource: Record Resource;
+                    ResourceList: Page "Resource List";
+                    Updated: Integer;
+                    NoneOpenErr: Label 'Unter den markierten Einträgen ist keiner, der noch nicht übertragen wurde.';
+                    UpdatedMsg: Label '%1 Einträge wurden der Ressource %2 zugewiesen.', Comment = '%1 = Anzahl, %2 = Ressourcennr.';
+                begin
+                    CurrPage.SetSelectionFilter(TimeEntry);
+                    TimeEntry.SetRange(Transferred, false);
+                    if TimeEntry.IsEmpty() then
+                        Error(NoneOpenErr);
+                    ResourceList.LookupMode(true);
+                    if ResourceList.RunModal() <> Action::LookupOK then
+                        exit;
+                    ResourceList.GetRecord(Resource);
+                    if TimeEntry.FindSet(true) then
+                        repeat
+                            TimeEntry.Validate("Resource No.", Resource."No.");
+                            TimeEntry.Modify(true);
+                            Updated += 1;
+                        until TimeEntry.Next() = 0;
+                    Message(UpdatedMsg, Updated, Resource."No.");
+                    CurrPage.Update(false);
+                end;
+            }
             action(OpenInZammad)
             {
                 ApplicationArea = All;
@@ -196,6 +239,14 @@ page 50421 "KSS Zammad Time Entries"
                 Image = Relationship;
                 RunObject = page "KSS Zammad Activity Mappings";
                 ToolTip = 'Zammad-Tätigkeitsarten den BC-Arbeitstypen zuordnen.';
+            }
+            action(AgentMappings)
+            {
+                ApplicationArea = All;
+                Caption = 'Agent-Zuordnung';
+                Image = Resource;
+                RunObject = page "KSS Zammad Agent Mappings";
+                ToolTip = 'Zammad-Agents (z. B. KI- oder Service-Konten) einer BC-Ressource zuordnen.';
             }
         }
         area(Promoted)

@@ -163,6 +163,14 @@ page 50420 "KSS Zammad Setup"
                 RunObject = page "KSS Zammad Activity Mappings";
                 ToolTip = 'Zammad-Tätigkeitsarten den BC-Arbeitstypen zuordnen.';
             }
+            action(AgentMappings)
+            {
+                ApplicationArea = All;
+                Caption = 'Agent-Zuordnung';
+                Image = Resource;
+                RunObject = page "KSS Zammad Agent Mappings";
+                ToolTip = 'Zammad-Agents (z. B. KI- oder Service-Konten) einer BC-Ressource zuordnen.';
+            }
         }
         area(Promoted)
         {

@@ -15,6 +15,7 @@ Objekt-IDs: **50400–50449**
 | Tabelle | 50400 | KSS Zammad Setup |
 | Tabelle | 50401 | KSS Zammad Time Entry |
 | Tabelle | 50402 | KSS Zammad Activity Mapping |
+| Tabelle | 50408 | KSS Zammad Agent Mapping |
 | Tabellenerw. | 50403 | Debitor: In Zammad anlegen, Standardprojekt, Org.-ID |
 | Tabellenerw. | 50404 | Projektaufgabe: Zammad-Standard |
 | Tabellenerw. | 50405/50406 | Arbeitszeitnachweis Kopf/Zeile: Freigabe beim Löschen |
@@ -23,7 +24,7 @@ Objekt-IDs: **50400–50449**
 | Codeunit | 50411 | KSS Zammad Import (auch als Aufgabenwarteschlange) |
 | Codeunit | 50412 | KSS Zammad Customer Sync (auch als Aufgabenwarteschlange) |
 | Codeunit | 50413 | KSS Zammad Time Sheet Mgt. |
-| Seiten | 50420–50423 | Einrichtung, Zeiteinträge, Tätigkeitsart-Zuordnung, Token-Dialog |
+| Seiten | 50420–50424 | Einrichtung, Zeiteinträge, Tätigkeitsart-Zuordnung, Token-Dialog, Agent-Zuordnung |
 | Seitenerw. | 50430–50432 | Debitorenkarte, Projektaufgaben, Ressourcenkarte |
 | Berechtigungssatz | 50440 | KSS ZAMMAD |
 
@@ -35,11 +36,11 @@ Objekt-IDs: **50400–50449**
 | Projekt | Organisationsfeld `bc_job_no`, sonst „Zammad-Standardprojekt“ am Debitor |
 | Projektaufgabe | Ticketfeld `bc_job_task_no` (optional), sonst die Aufgabe mit **„Zammad-Standard“** im Projekt |
 | Arbeitstyp | Tätigkeitsart aus Zammad über die Tätigkeitsart-Zuordnung, sonst Standard-Arbeitstyp |
-| Ressource | „Zammad-Agent E-Mail“ an der Ressource, sonst über den Namen |
+| Ressource | 1. **Agent-Zuordnung** (Agent-E-Mail → Ressource), 2. „Zammad-Agent E-Mail“ an der Ressource, 3. über den Namen |
 | Datum / Menge | Erfassungsdatum / Minuten ÷ 60 |
-| Beschreibung | `#Ticketnr. Titel - erste Zeile der Notiz` |
+| Beschreibung | `#Ticketnr. Titel - erste Zeile der Notiz`, eine angehängte Dauer wie „(90 Min.)“ wird entfernt |
 
-Bereits importierte Einträge werden aktualisiert, solange sie nicht übertragen sind. Manuelle Korrekturen an Projekt, Aufgabe, Arbeitstyp und Ressource bleiben erhalten. Wurde ein Eintrag nach der Übertragung in Zammad geändert, wird er mit **„In Zammad geändert“** markiert und nicht stillschweigend überschrieben.
+Bereits importierte Einträge werden aktualisiert, solange sie nicht übertragen sind. Manuelle Korrekturen an Projekt, Aufgabe, Arbeitstyp und Ressource bleiben erhalten. Einzelne Einträge lassen sich über **Agent/Ressource ändern** umhängen; sie werden dann als „Ressource manuell geändert“ markiert und von der Agent-Zuordnung nicht mehr überschrieben. Wurde ein Eintrag nach der Übertragung in Zammad geändert, wird er mit **„In Zammad geändert“** markiert und nicht stillschweigend überschrieben.
 
 ## Einrichtung
 
@@ -61,6 +62,7 @@ Bereits importierte Einträge werden aktualisiert, solange sie nicht übertragen
 4. **Zammad-Einrichtung** öffnen: URL eintragen → **Token festlegen** → **Aktiviert** → **Verbindung testen**.
 5. **Tätigkeitsart-Zuordnung** → **Standardzuordnung anlegen**.
 6. Ressourcen: **Zammad-Agent E-Mail** eintragen. Arbeitszeitnachweis-Besitzer und Genehmiger müssen gesetzt sein.
+   Erfasst ein KI- oder Service-Konto (z. B. johann.grok@kss-kronast.de) Zeiten im Auftrag eines Mitarbeiters, dieses Konto unter **Agent-Zuordnung** der Ressource des Mitarbeiters zuordnen und **Auf offene Einträge anwenden**.
 7. Debitoren: **In Zammad anlegen** und **Zammad-Standardprojekt** setzen, dann **Kunden synchronisieren**.
 8. Projekte: je Projekt genau eine Projektaufgabe als **Zammad-Standard** markieren, z. B. die Zeile des laufenden Jahres. Beim Jahreswechsel setzt du das Häkchen um.
 9. Optional als Aufgabenwarteschlangenposten: Codeunit **50411** (Zeitimport, z. B. täglich) und **50412** (Kunden-Sync).

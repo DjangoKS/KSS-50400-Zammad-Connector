@@ -107,6 +107,25 @@ table 50401 "KSS Zammad Time Entry"
         {
             Caption = 'Ressourcennr.';
             TableRelation = Resource;
+
+            trigger OnValidate()
+            begin
+                if "Resource No." <> xRec."Resource No." then
+                    "Resource Manually Set" := "Resource No." <> '';
+            end;
+        }
+        field(36; "Resource Manually Set"; Boolean)
+        {
+            Caption = 'Ressource manuell geändert';
+            ToolTip = 'Die Ressource wurde in BC von Hand zugewiesen und wird von Import und Agent-Zuordnung nicht mehr überschrieben.';
+            Editable = false;
+        }
+        field(37; "Resource Name"; Text[100])
+        {
+            Caption = 'Ressourcenname';
+            FieldClass = FlowField;
+            CalcFormula = lookup(Resource.Name where("No." = field("Resource No.")));
+            Editable = false;
         }
         field(34; "Job Description"; Text[100])
         {
