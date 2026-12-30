@@ -2,7 +2,7 @@
   "id": "dbfe567c-019b-4f21-87cb-65be77b27b94",
   "name": "KSS-50400-Zammad-Connector",
   "publisher": "Kronast Software Services",
-  "version": "2026.12.4.1",
+  "version": "2026.12.30.1",
   "brief": "Zammad-Anbindung: Kunden-Sync und Zeiterfassung nach Business Central",
   "description": "Überträgt ausgewählte Debitoren als Organisationen nach Zammad und importiert die in Zammad erfassten Zeiten in Arbeitszeitnachweise (Projekt, Projektaufgabe, Arbeitstyp).",
   "privacyStatement": "",

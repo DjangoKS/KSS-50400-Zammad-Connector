@@ -349,9 +349,17 @@ codeunit 50411 "KSS Zammad Import"
         foreach Line in Lines do begin
             TrimmedLine := Line.Trim();
             if TrimmedLine <> '' then
-                exit(TrimmedLine);
+                exit(RemoveDurationSuffix(TrimmedLine));
         end;
         exit('');
+    end;
+
+    local procedure RemoveDurationSuffix(Value: Text): Text
+    var
+        Regex: Codeunit Regex;
+    begin
+        // Angehängte Dauerangaben wie "(90 Min.)" oder "(1,5 h)" entfernen – die Zeit steht bereits in der Zeitbuchung
+        exit(Regex.Replace(Value, '(?i)\s*\(\s*\d+([.,]\d+)?\s*(min\.?|minuten|h|std\.?|stunden)\s*\)\s*$', '').Trim());
     end;
 
     local procedure HtmlToText(Html: Text): Text
